@@ -1,0 +1,41 @@
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: expense-approval-database
+    environment:
+      - POSTGRES_USER=expense
+      - POSTGRES_PASSWORD=expense
+      - POSTGRES_DB=expense_approval
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - expense_db:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: expense-approval-backend
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      - PORT=4000
+      - DATABASE_URL=postgres://expense:expense@database:5432/expense_approval
+      - JWT_SECRET=local-dev-jwt-secret-change-before-production
+      - NODE_ENV=development
+      - SERVE_FRONTEND=false
+    depends_on:
+      - database
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: expense-approval-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_TARGET=http://backend:4000
+    depends_on:
+      - backend
+
+volumes:
+  expense_db:

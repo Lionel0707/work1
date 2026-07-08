@@ -1,0 +1,22 @@
+admin123 
+
+pass Admin123!123
+
+
+
+
+
+
+
+
+
+
+cd "directory/folder location"
+
+docker compose -f docker-compose.prod.yml up -d
+
+docker rm -f expense-approval-tunnel
+
+docker run -d --name expense-approval-tunnel cloudflare/cloudflared:latest tunnel --url http://host.docker.internal:8080
+
+docker logs expense-approval-tunnel | findstr trycloudflare.com

@@ -1,0 +1,28 @@
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: expense-approval-database-prod
+    environment:
+      - POSTGRES_USER=expense
+      - POSTGRES_PASSWORD=expense
+      - POSTGRES_DB=expense_approval
+    volumes:
+      - expense_db_prod:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: expense-approval-app-prod
+    ports:
+      - "8080:4000"
+    environment:
+      - PORT=4000
+      - SERVE_FRONTEND=true
+      - DATABASE_URL=postgres://expense:expense@database:5432/expense_approval
+      - JWT_SECRET=hosted-expense-approval-jwt-secret-2026
+    depends_on:
+      - database
+
+volumes:
+  expense_db_prod:
